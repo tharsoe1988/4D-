@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Singapore 4D Smart-Query Engine</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sp-blue: #1a4480;
+      --sp-blue-dark: #102a54;
+      --sp-blue-deep: #0b1f3f;
+      --sp-gold: #f59e0b;
+    }
+    body {
+      font-family: "Inter", "Noto Sans Myanmar", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top right, #2357a0 0%, var(--sp-blue) 38%, var(--sp-blue-dark) 100%);
+      min-height: 100vh;
+      color: #f8fafc;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .solid-card {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 12px 30px -10px rgba(7, 20, 42, 0.45);
+    }
+    .code-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      letter-spacing: 0.06em;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: #102a54;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+    .filter-pill.active {
+      background: #1a4480;
+      color: #ffffff;
+    }
+    .toast-enter {
+      animation: slideUp 0.22s ease-out;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body class="antialiased pb-16">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
+
+    <!-- Header -->
+    <header class="mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-amber-400 text-[#102a54] flex items-center justify-center shadow-lg shrink-0 font-extrabold text-lg">
+            4D
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-tight">
+              🇸🇬 Singapore 4D Smart-Query Engine
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100 mt-0.5">
+              ထွက်ပြီးသားဆုများ စစ်ဆေးခြင်းနှင့် Candidate ရှာဖွေခြင်း
+            </p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl px-4 py-2.5 flex items-center gap-3 self-start sm:self-auto">
+          <i data-lucide="calendar" class="w-4 h-4 text-amber-300 shrink-0"></i>
+          <div class="text-xs leading-snug">
+            <div id="sgtDate" class="font-semibold text-white">ရက်စွဲ: ...</div>
+            <div id="sgtTime" class="text-blue-200 code-mono">--:--:-- SGT</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Bar -->
+      <div class="glass-card rounded-2xl px-4 py-3 mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+          <span id="statusText" class="text-xs sm:text-sm text-blue-50 truncate">Online JSON ဆုစာရင်းကို ခေါ်ယူနေသည်...</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="prizeCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/15 text-amber-200">
+            0 prizes
+          </span>
+          <button id="refreshBtn" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition text-white">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Refresh</span>
+          </button>
+          <button id="openManualBtn" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 transition text-[#102a54]">
+            <i data-lucide="database" class="w-3.5 h-3.5"></i>
+            <span>JSON ပြင်ရန်</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="glass-card p-1.5 rounded-2xl grid grid-cols-3 gap-1.5 mb-6" aria-label="Main Tabs">
+      <button type="button" data-tab="query" class="tab-btn active rounded-xl py-2.5 px-3 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="search" class="w-4 h-4"></i>
+        <span>ရှာဖွေရန်</span>
+      </button>
+      <button type="button" data-tab="grid" class="tab-btn text-blue-100 hover:text-white rounded-xl py-2.5 px-3 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+        <span>Group Grid</span>
+      </button>
+      <button type="button" data-tab="prizes" class="tab-btn text-blue-100 hover:text-white rounded-xl py-2.5 px-3 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="trophy" class="w-4 h-4"></i>
+        <span>ထွက်ပြီးဆုများ</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: QUERY -->
+    <section id="tab-query" class="space-y-5">
+      <div class="solid-card rounded-3xl p-5 sm:p-6">
+        <form id="queryForm" class="space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <label for="queryInput" class="text-sm font-bold text-slate-800">
+              4D ဂဏန်း သို့မဟုတ် Group ထည့်ပါ
+            </label>
+            <span class="text-[11px] text-slate-500">comma သို့မဟုတ် space ခံ၍ အများအပြားရှာနိုင်သည်</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input
+                id="queryInput"
+                type="text"
+                value="6644"
+                placeholder="ဥပမာ - 6644, 55-66, 9988"
+                class="w-full pl-10 pr-10 py-3 rounded-2xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-base focus:outline-none focus:ring-2 focus:ring-[#1a4480] focus:border-[#1a4480] focus:bg-white transition code-mono"
+              />
+              <button
+                id="clearQueryBtn"
+                type="button"
+                aria-label="Clear input"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full hover:bg-slate-200 text-slate-500 flex items-center justify-center transition"
+              >
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <button
+              type="submit"
+              class="px-6 py-3 rounded-2xl bg-[#1a4480] hover:bg-[#102a54] active:scale-[0.99] text-white font-bold text-sm shadow-md transition inline-flex items-center justify-center gap-2 shrink-0"
+            >
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>စစ်ဆေးမည်</span>
+            </button>
+          </div>
+
+          <!-- Quick examples + filter -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs text-slate-500 mr-1">နမူနာ:</span>
+              <button type="button" data-sample="6644" class="sample-chip text-xs font-semibold code-mono px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-[#1a4480] text-slate-700 transition">6644</button>
+              <button type="button" data-sample="55-66" class="sample-chip text-xs font-semibold code-mono px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-[#1a4480] text-slate-700 transition">55-66</button>
+              <button type="button" data-sample="9642, 7700" class="sample-chip text-xs font-semibold code-mono px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-[#1a4480] text-slate-700 transition">9642, 7700</button>
+              <button type="button" data-sample="59-89" class="sample-chip text-xs font-semibold code-mono px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-[#1a4480] text-slate-700 transition">59-89</button>
+            </div>
+
+            <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start sm:self-auto" role="group" aria-label="Status filter">
+              <button type="button" data-filter="all" class="filter-pill active text-xs font-semibold px-2.5 py-1 rounded-lg text-slate-600 transition">အားလုံး</button>
+              <button type="button" data-filter="undrawn" class="filter-pill text-xs font-semibold px-2.5 py-1 rounded-lg text-slate-600 transition">မထွက်သေး</button>
+              <button type="button" data-filter="drawn" class="filter-pill text-xs font-semibold px-2.5 py-1 rounded-lg text-slate-600 transition">ထွက်ပြီး</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Recent History -->
+        <div id="historyWrap" class="hidden mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] text-slate-400 inline-flex items-center gap-1 mr-1">
+            <i data-lucide="history" class="w-3 h-3"></i> မကြာသေးမီက:
+          </span>
+          <div id="historyList" class="flex flex-wrap gap-1.5"></div>
+          <button id="clearHistoryBtn" type="button" class="text-[11px] text-slate-400 hover:text-red-500 ml-auto transition">ရှင်းရန်</button>
+        </div>
+      </div>
+
+      <!-- Results Area -->
+      <div id="resultsContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB 2: GROUP GRID EXPLORER -->
+    <section id="tab-grid" class="hidden space-y-5">
+      <div class="solid-card rounded-3xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Group Pair Explorer</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Group နှစ်ခုကို ရွေးချယ်ပြီး ထွက်လာမည့် 4D Code များကို ချက်ချင်းကြည့်ရှုပါ။</p>
+          </div>
+          <button id="explorePairBtn" type="button" class="px-4 py-2 rounded-xl bg-[#1a4480] hover:bg-[#102a54] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition shrink-0">
+            <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
+            <span id="explorePairLabel">55-66 ရှာမည်</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+            <div class="text-xs font-bold text-slate-600 mb-2.5">ရှေ့ ၂ လုံး Group (G1)</div>
+            <div id="g1Picker" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+            <div class="text-xs font-bold text-slate-600 mb-2.5">နောက် ၂ လုံး Group (G2)</div>
+            <div id="g2Picker" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100">
+          <h3 class="text-sm font-bold text-slate-800 mb-3">Original Grid Reference (15 Groups)</h3>
+          <div id="originalGridCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PRIZES LIST -->
+    <section id="tab-prizes" class="hidden space-y-5">
+      <div class="solid-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">ထွက်ပြီးသား ဆုစာရင်း</h2>
+            <p id="prizesMetaText" class="text-xs text-slate-500 mt-0.5">JSON Source: tharsoe1988/4D-</p>
+          </div>
+          <div class="relative w-full sm:w-56">
+            <i data-lucide="filter" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input
+              id="prizeFilterInput"
+              type="text"
+              placeholder="ဆုဂဏန်း ရှာရန်..."
+              class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs code-mono focus:outline-none focus:ring-2 focus:ring-[#1a4480]"
+            />
+          </div>
+        </div>
+
+        <div id="prizesStatsRow" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+        <div id="prizesGrid" class="flex flex-wrap gap-2 max-h-[420px] overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Manual / Offline JSON Modal -->
+  <div id="manualModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="solid-card rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Prizes JSON ကိုယ်တိုင်ထည့်ရန် / ပြင်ရန်</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Online ခေါ်မရပါက အောက်တွင် JSON format သို့မဟုတ် ဂဏန်းများ (space/comma ခံ၍) ကူးထည့်နိုင်ပါသည်။</p>
+        </div>
+        <button id="closeManualBtn" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <textarea
+        id="manualJsonInput"
+        rows="7"
+        placeholder='{"prizes": ["1234", "5678", "6644"]}  သို့မဟုတ်  1234, 5678, 6644'
+        class="w-full p-3 rounded-2xl border border-slate-300 bg-slate-50 text-xs code-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1a4480]"
+      ></textarea>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span>JSON / CSV / TXT ဖိုင်တင်မည်</span>
+          <input id="importFileInput" type="file" accept=".json,.csv,.txt" class="hidden" />
+        </label>
+        <button id="loadBuiltinBtn" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>Built-in 2026 (20 Draws) ပြန်ထည့်</span>
+        </button>
+      </div>
+
+      <div id="manualError" class="hidden text-xs font-medium text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button id="restoreOnlineBtn" type="button" class="text-xs font-semibold text-[#1a4480] hover:underline inline-flex items-center gap-1">
+          <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i> Online JSON ပြန်ယူမည်
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="cancelManualBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">ပိတ်မည်</button>
+          <button id="applyManualBtn" type="button" class="px-4 py-2 rounded-xl bg-[#1a4480] hover:bg-[#102a54] text-white text-xs font-bold">အသုံးပြုမည်</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl border border-white/15 toast-enter">
+    Copied!
+  </div>
+
+  <script>
+    const JSON_URL = "https://raw.githubusercontent.com/tharsoe1988/4D-/main/prizes.json";
+    const HISTORY_KEY = "sg4d_query_history_v1";
+
+    const BUILTIN_PRIZES_2026 = [
+      // Dec 20, 2026 (Draw 5577)
+      "0707","9914","1013","1648","2446","2711","4752","5418","6248","7504","8660","9632","9725","1068","4259","4335","4428","4587","5105","6285","6823","6912","8904",
+      // Dec 19, 2026 (Draw 5576)
+      "6324","2825","1999","0088","0719","1075","2140","3329","5070","5325","5528","7828","9731","0698","1782","2717","3243","4163","4880","6181","6216","6665","6965",
+      // Dec 16, 2026 (Draw 5575)
+      "9970","8048","4199","1296","1437","2384","2420","2836","3801","5834","6598","8437","9765","0623","1150","1924","2958","5727","6908","6984","7698","9598","9790",
+      // Dec 13, 2026 (Draw 5574)
+      "7787","8307","4036","0481","1281","2487","2678","3063","5937","6050","6947","7944","9070","2762","3277","3677","4493","4921","6801","7391","8450","9554","9647",
+      // Dec 12, 2026 (Draw 5573)
+      "5310","2340","6217","2887","2893","3075","3554","4086","4179","4545","7175","8842","9801","1999","2740","4106","5372","5789","6897","8178","8734","8805","9269",
+      // Dec 09, 2026 (Draw 5572)
+      "6172","4876","6371","2321","2941","3865","4026","4818","5060","6368","7228","8087","8847","0278","1284","1335","2219","4077","5295","5610","6463","9381","9493",
+      // Dec 06, 2026
+      "0437","2021","5219","2319","2327","3989","4200","5666","7162","7356","7624","7988","9717","0972","1903","2128","2322","2643","2890","4494","6070","7336","9236",
+      // Dec 05, 2026
+      "5635","9875","0634","0263","1427","2331","2347","3534","4225","4997","8960","9334","9506","0713","1722","2260","2984","3927","4339","5198","6527","7357","8132",
+      // Dec 02, 2026
+      "5705","7843","5492","0453","1294","1827","4385","4623","4986","7054","7475","7523","8168","0817","1010","2214","2564","2792","4850","5685","7113","9600","9778",
+      // Nov 29, 2026
+      "7981","5810","3715","1052","1331","1878","2829","3494","4098","4538","6764","7176","7527","1064","1078","1217","1242","2592","2664","4377","5469","6782","8849",
+      // Nov 28, 2026
+      "1487","8519","8599","0971","2810","5232","5773","6951","8756","9020","9057","9725","9834","0795","1163","1921","2460","5119","7007","7206","8068","8171","8894",
+      // Nov 25, 2026
+      "8064","2112","8962","0018","0126","0455","0725","1689","4401","4429","5416","7537","9264","0689","1487","1715","2791","2894","4205","7156","7881","8333","8893",
+      // Nov 22, 2026
+      "5467","5084","5055","2615","2644","2702","4351","4515","5661","6712","8399","9449","9567","0480","3159","5312","5505","5857","7498","8375","9478","9875","9992",
+      // Nov 21, 2026
+      "2270","8202","4485","0115","0344","1886","4561","5057","5610","5745","7829","8062","9030","0380","2081","2198","3907","5476","6665","7528","7826","8311","8835",
+      // Nov 18, 2026
+      "9290","1031","1280","1574","1604","2677","2859","3767","5805","6586","6864","7253","8851","1343","1501","2185","3921","5056","6429","6564","7651","7659","9382",
+      // Nov 15, 2026
+      "7596","5126","8424","0696","1152","1236","2733","5324","6912","7265","8708","8711","8865","0595","2103","2351","2636","3643","4462","4729","6159","6633","6966",
+      // Nov 14, 2026
+      "6578","9653","1399","1571","2035","2193","4577","5143","5515","7429","7797","8945","9001","3575","4999","5678","6119","6357","7931","8871","9555","9582","9953",
+      // Nov 11, 2026
+      "7701","9366","6785","1145","1174","1619","2505","3347","4350","6885","7821","8152","9141","0165","1022","4557","6193","6620","7393","7475","8042","8120","9007",
+      // Nov 08, 2026
+      "0824","8526","9371","1494","1960","2154","3309","4869","7228","7337","7826","9008","9658","0534","0605","3677","6570","7148","8350","8727","8937","9066","9384",
+      // Nov 07, 2026
+      "6208","0960","9438","1858","2320","2966","3336","4418","4418","5414","6483","7856","7907","0110","1090","1693","3683","4012","5965","6803","7038","7848","8023"
+    ];
+
+    const originalGrid = {
+      "55": ["96", "99", "66"], "66": ["42", "44", "22"], "77": ["70", "77", "00"],
+      "88": ["53", "55", "33"], "99": ["81", "88", "11"],
+      "56": ["94", "92", "64", "62"], "57": ["97", "90", "67", "60"],
+      "58": ["95", "93", "65", "63"], "59": ["98", "91", "68", "61"],
+      "67": ["47", "40", "27", "20"], "68": ["45", "43", "25", "23"],
+      "69": ["48", "41", "28", "21"], "78": ["75", "73", "05", "03"],
+      "79": ["78", "71", "08", "01"], "89": ["58", "51", "38", "31"]
+    };
+
+    const groupOrder = [
+      "55", "66", "77", "88", "99",
+      "56", "57", "58", "59",
+      "67", "68", "69",
+      "78", "79", "89"
+    ];
+
+    const state = {
+      prizes: [],
+      sourceLabel: "loading",
+      lastUpdated: null,
+      drawnSet: new Set(),
+      drawnSortedSet: new Set(),
+      exactDb: new Map(),
+      sortedDb: new Map(),
+      groupToCodes: new Map(),
+      filter: "all",
+      selectedG1: "55",
+      selectedG2: "66",
+      history: []
+    };
+
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(`ကူးယူပြီးပါပြီ: ${text}`)).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(`ကူးယူပြီးပါပြီ: ${text}`);
+      } catch (e) {
+        showToast("ကူးယူ၍ မရပါ");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.history = parsed.slice(0, 8);
+        }
+      } catch (e) {
+        state.history = [];
+      }
+    }
+
+    function saveHistory(queryStr) {
+      const clean = queryStr.trim();
+      if (!clean) return;
+      state.history = [clean, ...state.history.filter(h => h !== clean)].slice(0, 8);
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history));
+      } catch (e) {}
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const wrap = document.getElementById("historyWrap");
+      const list = document.getElementById("historyList");
+      if (!state.history.length) {
+        wrap.classList.add("hidden");
+        return;
+      }
+      wrap.classList.remove("hidden");
+      list.innerHTML = state.history.map(item =>
+        `<button type="button" data-history="${escapeHtml(item)}" class="history-chip text-[11px] font-medium code-mono px-2 py-0.5 rounded-md bg-slate-100 hover:bg-blue-100 hover:text-[#1a4480] text-slate-600 transition">${escapeHtml(item)}</button>`
+      ).join("");
+      list.querySelectorAll(".history-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("queryInput").value = btn.dataset.history;
+          runQuery();
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function sortDigits(code) {
+      return code.split("").sort().join("");
+    }
+
+    function reverseStr(s) {
+      return s.split("").reverse().join("");
+    }
+
+    function buildDatabase() {
+      const exactDb = new Map();
+      const sortedDb = new Map();
+      const groupToCodes = new Map();
+      const pairsWithPriority = {};
+
+      for (const g of groupOrder) {
+        const orig = originalGrid[g];
+        const pList = orig.map(p => ({ p, prio: 1, isRev: false }));
+        for (const p of orig) {
+          const rev = reverseStr(p);
+          if (!pList.some(x => x.p === rev)) {
+            pList.push({ p: rev, prio: 2, isRev: true });
+          }
+        }
+        pairsWithPriority[g] = pList;
+      }
+
+      for (const prioLevel of [1, 2]) {
+        for (const g1 of groupOrder) {
+          for (const g2 of groupOrder) {
+            for (const item1 of pairsWithPriority[g1]) {
+              for (const item2 of pairsWithPriority[g2]) {
+                const level = (item1.prio === 1 && item2.prio === 1) ? 1 : 2;
+                if (level !== prioLevel) continue;
+
+                const code = item1.p + item2.p;
+                const sortedCode = sortDigits(code);
+                const dispG = `${item1.isRev ? reverseStr(g1) : g1}-${item2.isRev ? reverseStr(g2) : g2}`;
+                const entry = { group: dispG, code, prio: level };
+
+                if (!exactDb.has(code)) exactDb.set(code, []);
+                exactDb.get(code).push(entry);
+
+                if (!sortedDb.has(sortedCode)) sortedDb.set(sortedCode, []);
+                sortedDb.get(sortedCode).push(entry);
+
+                if (!groupToCodes.has(dispG)) groupToCodes.set(dispG, []);
+                groupToCodes.get(dispG).push(code);
+              }
+            }
+          }
+        }
+      }
+
+      state.exactDb = exactDb;
+      state.sortedDb = sortedDb;
+      state.groupToCodes = groupToCodes;
+    }
+
+    function applyPrizes(rawList, sourceLabel) {
+      const normalized = rawList
+        .map(p => String(p).trim())
+        .filter(p => /^\d{1,4}$/.test(p))
+        .map(p => p.padStart(4, "0"));
+
+      state.prizes = normalized;
+      state.drawnSet = new Set(normalized);
+      state.drawnSortedSet = new Set(normalized.map(sortDigits));
+      state.sourceLabel = sourceLabel;
+      state.lastUpdated = new Date();
+
+      updateStatusBar();
+      renderPrizesTab();
+      runQuery(false);
+    }
+
+    function updateStatusBar() {
+      const dot = document.getElementById("statusDot");
+      const text = document.getElementById("statusText");
+      const badge = document.getElementById("prizeCountBadge");
+
+      badge.textContent = `${state.prizes.length} prizes`;
+
+      if (state.sourceLabel === "online") {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0";
+        text.textContent = "Online JSON ချိတ်ဆက်ပြီးပါပြီ (Live)";
+      } else if (state.sourceLabel === "builtin") {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0";
+        text.textContent = "Built-in 2026 (Nov 7 – Dec 20 · 20 Draws) အသုံးပြုနေသည်";
+      } else if (state.sourceLabel === "manual") {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0";
+        text.textContent = "ကိုယ်တိုင်ထည့်သွင်းထားသော JSON အသုံးပြုနေသည်";
+      } else if (state.sourceLabel === "error") {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0";
+        text.textContent = "Online JSON ခေါ်ယူ၍မရပါ — 'JSON ပြင်ရန်' မှ ကိုယ်တိုင်ထည့်နိုင်ပါသည်";
+      } else {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0";
+        text.textContent = "Online JSON ဆုစာရင်းကို ခေါ်ယူနေသည်...";
+      }
+    }
+
+    async function fetchOnlinePrizes() {
+      state.sourceLabel = "loading";
+      updateStatusBar();
+      const refreshBtn = document.getElementById("refreshBtn");
+      refreshBtn.disabled = true;
+      refreshBtn.classList.add("opacity-60");
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 10000);
+        const res = await fetch(`${JSON_URL}?t=${Date.now()}`, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : (Array.isArray(data.prizes) ? data.prizes : []);
+        applyPrizes(list, "online");
+      } catch (err) {
+        if (state.prizes.length) {
+          state.sourceLabel = state.sourceLabel === "loading" ? "builtin" : state.sourceLabel;
+          updateStatusBar();
+          showToast("Online ခေါ်မရသဖြင့် Built-in 2026 Data ကို ဆက်သုံးထားပါသည်");
+        } else {
+          applyPrizes(BUILTIN_PRIZES_2026, "builtin");
+          showToast("Online ခေါ်မရသဖြင့် Built-in 2026 (20 Draws) ကို ဖွင့်ထားပါသည်");
+        }
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.classList.remove("opacity-60");
+      }
+    }
+
+    function getDrawStatus(code) {
+      if (state.drawnSet.has(code)) return "exact";
+      if (state.drawnSortedSet.has(sortDigits(code))) return "perm";
+      return "none";
+    }
+
+    function statusBadgeHtml(status) {
+      if (status === "exact") {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700 border border-red-200"><span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>EXACT DRAWN</span>`;
+      }
+      if (status === "perm") {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 text-orange-700 border border-orange-200"><span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>PERM DRAWN</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">မထွက်သေး</span>`;
+    }
+
+    function matchesFilter(status) {
+      if (state.filter === "undrawn") return status === "none";
+      if (state.filter === "drawn") return status === "exact" || status === "perm";
+      return true;
+    }
+
+    function runQuery(recordHistory = true) {
+      const inputEl = document.getElementById("queryInput");
+      const raw = inputEl.value.trim();
+      const container = document.getElementById("resultsContainer");
+
+      if (!raw) {
+        container.innerHTML = `
+          <div class="glass-card rounded-3xl p-8 text-center text-blue-100">
+            <i data-lucide="search" class="w-8 h-8 mx-auto mb-2 opacity-80"></i>
+            <p class="text-sm font-medium">စစ်ဆေးလိုသော 4D ဂဏန်း သို့မဟုတ် Group အမည် (ဥပမာ <span class="code-mono text-amber-300">6644</span>၊ <span class="code-mono text-amber-300">55-66</span>) ကို ရိုက်ထည့်ပါ။</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      if (recordHistory) saveHistory(raw);
+
+      const queries = raw.replace(/,/g, " ").split(/\s+/).map(q => q.trim()).filter(Boolean);
+      const cardsHtml = queries.map(query => renderSingleQuery(query)).join("");
+      container.innerHTML = cardsHtml;
+
+      // Bind interactive buttons inside results
+      container.querySelectorAll("[data-jump-group]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("queryInput").value = btn.dataset.jumpGroup;
+          switchTab("query");
+          runQuery();
+        });
+      });
+
+      container.querySelectorAll("[data-copy-code]").forEach(btn => {
+        btn.addEventListener("click", () => copyText(btn.dataset.copyCode));
+      });
+
+      lucide.createIcons();
+    }
+
+    function renderSingleQuery(query) {
+      // 1. Group Query
+      if (state.groupToCodes.has(query)) {
+        const codes = state.groupToCodes.get(query);
+        const exactCount = codes.filter(c => getDrawStatus(c) === "exact").length;
+        const permCount = codes.filter(c => getDrawStatus(c) === "perm").length;
+        const freeCount = codes.length - exactCount - permCount;
+
+        const filtered = codes
+          .map(code => ({ code, status: getDrawStatus(code) }))
+          .filter(item => matchesFilter(item.status));
+
+        const rowsHtml = filtered.length
+          ? filtered.map(({ code, status }) => `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-[#1a4480]/40 transition">
+                <div class="flex items-center gap-2">
+                  <span class="code-mono font-bold text-slate-900 text-base">${code}</span>
+                  <button type="button" data-copy-code="${code}" title="Copy" class="text-slate-400 hover:text-[#1a4480] transition">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                ${statusBadgeHtml(status)}
+              </div>
+            `).join("")
+          : `<p class="text-xs text-slate-500 py-3 col-span-full text-center">ရွေးချယ်ထားသော Filter နှင့် ကိုက်ညီသော Code မရှိပါ။</p>`;
+
+        return `
+          <div class="solid-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-blue-100 text-[#1a4480] flex items-center justify-center font-bold">📦</span>
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900">Group [<span class="code-mono text-[#1a4480]">${escapeHtml(query)}</span>]</h3>
+                  <p class="text-xs text-slate-500">စုစုပေါင်း ${codes.length} codes တွေ့ရှိပါသည်</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+                <span class="px-2 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200">Exact: ${exactCount}</span>
+                <span class="px-2 py-1 rounded-lg bg-orange-50 text-orange-700 border border-orange-200">Perm: ${permCount}</span>
+                <span class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">မထွက်သေး: ${freeCount}</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              ${rowsHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      // 2. 4D Digit Query
+      if (/^\d{4}$/.test(query)) {
+        const exactMatches = state.exactDb.get(query) || [];
+        const sortedVal = sortDigits(query);
+        const permMatches = (state.sortedDb.get(sortedVal) || []).filter(item => item.code !== query);
+
+        if (!exactMatches.length && !permMatches.length) {
+          return `
+            <div class="solid-card rounded-3xl p-5 sm:p-6">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="x-circle" class="w-5 h-5"></i>
+                </span>
+                <div>
+                  <div class="text-base font-extrabold text-slate-900">Result for: <span class="code-mono">${escapeHtml(query)}</span></div>
+                  <p class="text-sm text-red-600 font-semibold mt-0.5">Grid ထဲတွင် မရှိပါ (Not in Grid)</p>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        const filteredExact = exactMatches.filter(item => matchesFilter(getDrawStatus(item.code)));
+        const filteredPerms = permMatches.filter(item => matchesFilter(getDrawStatus(item.code)));
+
+        const exactHtml = filteredExact.map(item => {
+          const st = getDrawStatus(item.code);
+          return `
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-emerald-600 text-white">EXACT</span>
+                <span class="code-mono font-extrabold text-lg text-slate-900">${item.code}</span>
+                <button type="button" data-copy-code="${item.code}" title="Copy" class="text-slate-400 hover:text-[#1a4480]">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                </button>
+                <span class="text-slate-400 text-xs">→ Group:</span>
+                <button type="button" data-jump-group="${item.group}" class="code-mono font-bold text-xs px-2.5 py-1 rounded-lg bg-[#1a4480] hover:bg-[#102a54] text-white transition">
+                  ${item.group}
+                </button>
+              </div>
+              ${statusBadgeHtml(st)}
+            </div>
+          `;
+        }).join("");
+
+        const permsHtml = filteredPerms.map(item => {
+          const st = getDrawStatus(item.code);
+          return `
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="code-mono font-bold text-slate-900">${item.code}</span>
+                <button type="button" data-copy-code="${item.code}" title="Copy" class="text-slate-400 hover:text-[#1a4480]">
+                  <i data-lucide="copy" class="w-3 h-3"></i>
+                </button>
+                <button type="button" data-jump-group="${item.group}" class="code-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-blue-100 hover:bg-blue-200 text-[#1a4480] transition">
+                  ${item.group}
+                </button>
+              </div>
+              ${statusBadgeHtml(st)}
+            </div>
+          `;
+        }).join("");
+
+        const queryStatus = getDrawStatus(query);
+
+        return `
+          <div class="solid-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div class="flex items-center gap-2.5">
+                <h3 class="text-lg font-extrabold text-slate-900">Result for: <span class="code-mono text-[#1a4480]">${escapeHtml(query)}</span></h3>
+                ${statusBadgeHtml(queryStatus)}
+              </div>
+              <div class="text-xs text-slate-500">
+                Exact: <strong class="text-slate-800">${exactMatches.length}</strong> · Perm: <strong class="text-slate-800">${permMatches.length}</strong>
+              </div>
+            </div>
+
+            ${exactMatches.length ? `
+              <div class="space-y-2">
+                ${exactHtml || `<p class="text-xs text-slate-500">Filter နှင့် ကိုက်ညီသော Exact Match မရှိပါ။</p>`}
+              </div>
+            ` : ""}
+
+            ${permMatches.length ? `
+              <div class="space-y-2 pt-1">
+                <div class="flex items-center gap-2 text-xs font-bold text-slate-600 uppercase tracking-wide">
+                  <i data-lucide="shuffle" class="w-3.5 h-3.5 text-[#1a4480]"></i>
+                  <span>Permutations (${filteredPerms.length}/${permMatches.length})</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${permsHtml || `<p class="text-xs text-slate-500 col-span-full">Filter နှင့် ကိုက်ညီသော Permutation မရှိပါ။</p>`}
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }
+
+      // 3. Invalid Query
+      return `
+        <div class="solid-card rounded-3xl p-5 flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          </span>
+          <div class="text-sm text-slate-700">
+            <span class="code-mono font-bold text-slate-900">${escapeHtml(query)}</span> သည် ၄ လုံးဂဏန်း သို့မဟုတ် Group အမည် (ဥပမာ <span class="code-mono font-semibold">55-66</span>) မဟုတ်ပါ။
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGridExplorer() {
+      const g1El = document.getElementById("g1Picker");
+      const g2El = document.getElementById("g2Picker");
+      const refEl = document.getElementById("originalGridCards");
+      const pairLabel = document.getElementById("explorePairLabel");
+
+      pairLabel.textContent = `${state.selectedG1}-${state.selectedG2} ရှာမည်`;
+
+      g1El.innerHTML = groupOrder.map(g => {
+        const active = g === state.selectedG1;
+        return `<button type="button" data-g1="${g}" class="code-mono text-xs font-bold px-2.5 py-1.5 rounded-lg border transition ${active ? "bg-[#1a4480] text-white border-[#1a4480]" : "bg-white text-slate-700 border-slate-300 hover:border-[#1a4480]"}">${g}</button>`;
+      }).join("");
+
+      g2El.innerHTML = groupOrder.map(g => {
+        const active = g === state.selectedG2;
+        return `<button type="button" data-g2="${g}" class="code-mono text-xs font-bold px-2.5 py-1.5 rounded-lg border transition ${active ? "bg-[#1a4480] text-white border-[#1a4480]" : "bg-white text-slate-700 border-slate-300 hover:border-[#1a4480]"}">${g}</button>`;
+      }).join("");
+
+      g1El.querySelectorAll("[data-g1]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedG1 = btn.dataset.g1;
+          renderGridExplorer();
+        });
+      });
+
+      g2El.querySelectorAll("[data-g2]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedG2 = btn.dataset.g2;
+          renderGridExplorer();
+        });
+      });
+
+      refEl.innerHTML = groupOrder.map(g => {
+        const pairs = originalGrid[g].map(p => `<span class="code-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-800">${p}</span>`).join("");
+        return `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+            <span class="code-mono text-sm font-extrabold text-[#1a4480]">${g}</span>
+            <div class="flex flex-wrap gap-1 justify-end">${pairs}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPrizesTab() {
+      const statsRow = document.getElementById("prizesStatsRow");
+      const grid = document.getElementById("prizesGrid");
+      const meta = document.getElementById("prizesMetaText");
+      const filterText = (document.getElementById("prizeFilterInput").value || "").trim();
+
+      const uniqueCount = state.drawnSet.size;
+      const inGridCount = state.prizes.filter(p => state.exactDb.has(p)).length;
+
+      meta.textContent = state.sourceLabel === "online"
+        ? `Online JSON (tharsoe1988/4D-) · Updated: ${state.lastUpdated ? state.lastUpdated.toLocaleTimeString("en-SG") : "-"}`
+        : (state.sourceLabel === "builtin"
+            ? "Built-in 2026 Sample: Nov 7 – Dec 20, 2026 (20 Draws · 460 prizes)"
+            : (state.sourceLabel === "manual" ? "Manual / Imported JSON Data" : "Online JSON မချိတ်ဆက်ရသေးပါ"));
+
+      statsRow.innerHTML = `
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="text-[11px] text-slate-500 font-medium">စုစုပေါင်းဆု</div>
+          <div class="text-lg font-extrabold text-slate-900">${state.prizes.length}</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="text-[11px] text-slate-500 font-medium">Unique ဂဏန်း</div>
+          <div class="text-lg font-extrabold text-[#1a4480]">${uniqueCount}</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 col-span-2 sm:col-span-1">
+          <div class="text-[11px] text-slate-500 font-medium">Grid ထဲပါဝင်မှု</div>
+          <div class="text-lg font-extrabold text-emerald-700">${inGridCount}</div>
+        </div>
+      `;
+
+      const filtered = filterText
+        ? state.prizes.filter(p => p.includes(filterText))
+        : state.prizes;
+
+      if (!filtered.length) {
+        grid.innerHTML = `<p class="text-xs text-slate-500 py-6 w-full text-center">${state.prizes.length ? "ရှာဖွေမှုနှင့် ကိုက်ညီသော ဆုဂဏန်း မရှိပါ။" : "ဆုစာရင်း မရှိသေးပါ။ 'JSON ပြင်ရန်' မှ ထည့်သွင်းနိုင်ပါသည်။"}</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const inGrid = state.exactDb.has(p);
+        return `
+          <button
+            type="button"
+            data-prize-jump="${p}"
+            class="code-mono text-xs font-bold px-2.5 py-1.5 rounded-lg border transition ${inGrid ? "bg-blue-50 text-[#1a4480] border-blue-200 hover:bg-blue-100" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}"
+            title="${inGrid ? "Grid ထဲပါသည် — နှိပ်၍ စစ်ဆေးပါ" : "နှိပ်၍ စစ်ဆေးပါ"}"
+          >
+            ${p}
+          </button>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-prize-jump]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("queryInput").value = btn.dataset.prizeJump;
+          switchTab("query");
+          runQuery();
+        });
+      });
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle("active", isActive);
+        btn.classList.toggle("text-blue-100", !isActive);
+      });
+      ["query", "grid", "prizes"].forEach(name => {
+        document.getElementById(`tab-${name}`).classList.toggle("hidden", name !== tabName);
+      });
+      lucide.createIcons();
+    }
+
+    function updateSgtClock() {
+      const now = new Date();
+      const dateStr = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Singapore",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(now);
+      const dayName = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Singapore",
+        weekday: "long"
+      }).format(now);
+      const timeStr = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Singapore",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).format(now);
+
+      document.getElementById("sgtDate").textContent = `ရက်စွဲ: ${dateStr} (${dayName})`;
+      document.getElementById("sgtTime").textContent = `${timeStr} SGT`;
+    }
+
+    function openManualModal() {
+      document.getElementById("manualError").classList.add("hidden");
+      const currentJson = JSON.stringify({ prizes: state.prizes }, null, 2);
+      document.getElementById("manualJsonInput").value = state.prizes.length ? currentJson : "";
+      document.getElementById("manualModal").classList.remove("hidden");
+    }
+
+    function closeManualModal() {
+      document.getElementById("manualModal").classList.add("hidden");
+    }
+
+    function applyManualInput() {
+      const raw = document.getElementById("manualJsonInput").value.trim();
+      const errEl = document.getElementById("manualError");
+      errEl.classList.add("hidden");
+
+      if (!raw) {
+        applyPrizes([], "manual");
+        closeManualModal();
+        showToast("ဆုစာရင်းကို ရှင်းလင်းပြီးပါပြီ");
+        return;
+      }
+
+      let list = [];
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          list = parsed;
+        } else if (parsed && Array.isArray(parsed.prizes)) {
+          list = parsed.prizes;
+        } else {
+          throw new Error("JSON တွင် 'prizes' array ပါဝင်ရပါမည်။");
+        }
+      } catch (e) {
+        // Fallback: parse space/comma/newline separated digits
+        const tokens = raw.split(/[\s,;]+/).map(t => t.trim()).filter(Boolean);
+        const valid = tokens.filter(t => /^\d{1,4}$/.test(t));
+        if (!valid.length) {
+          errEl.textContent = "JSON format သို့မဟုတ် ဂဏန်း ၄ လုံးစာရင်း မှန်ကန်စွာ ထည့်သွင်းပါ။";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        list = valid;
+      }
+
+      applyPrizes(list, "manual");
+      closeManualModal();
+      showToast(`ဆု ${state.prizes.length} ခုကို ထည့်သွင်းပြီးပါပြီ`);
+    }
+
+    // Event bindings
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("queryForm").addEventListener("submit", e => {
+      e.preventDefault();
+      runQuery();
+    });
+
+    document.getElementById("clearQueryBtn").addEventListener("click", () => {
+      const input = document.getElementById("queryInput");
+      input.value = "";
+      input.focus();
+      runQuery(false);
+    });
+
+    document.querySelectorAll(".sample-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("queryInput").value = btn.dataset.sample;
+        runQuery();
+      });
+    });
+
+    document.querySelectorAll(".filter-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.filter = btn.dataset.filter;
+        document.querySelectorAll(".filter-pill").forEach(b => b.classList.toggle("active", b === btn));
+        runQuery(false);
+      });
+    });
+
+    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+      state.history = [];
+      try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+      renderHistory();
+    });
+
+    document.getElementById("explorePairBtn").addEventListener("click", () => {
+      const pair = `${state.selectedG1}-${state.selectedG2}`;
+      document.getElementById("queryInput").value = pair;
+      switchTab("query");
+      runQuery();
+    });
+
+    document.getElementById("prizeFilterInput").addEventListener("input", renderPrizesTab);
+    document.getElementById("refreshBtn").addEventListener("click", fetchOnlinePrizes);
+    document.getElementById("openManualBtn").addEventListener("click", openManualModal);
+    document.getElementById("closeManualBtn").addEventListener("click", closeManualModal);
+    document.getElementById("cancelManualBtn").addEventListener("click", closeManualModal);
+    document.getElementById("applyManualBtn").addEventListener("click", applyManualInput);
+    document.getElementById("restoreOnlineBtn").addEventListener("click", () => {
+      closeManualModal();
+      fetchOnlinePrizes();
+    });
+
+    document.getElementById("manualModal").addEventListener("click", e => {
+      if (e.target.id === "manualModal") closeManualModal();
+    });
+
+    document.getElementById("importFileInput").addEventListener("change", e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("manualJsonInput").value = String(reader.result || "");
+        applyManualInput();
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("loadBuiltinBtn").addEventListener("click", () => {
+      applyPrizes(BUILTIN_PRIZES_2026, "builtin");
+      closeManualModal();
+      showToast(`Built-in 2026 ဆု ${state.prizes.length} ခုကို ထည့်ပြီးပါပြီ`);
+    });
+
+    // Init
+    buildDatabase();
+    loadHistory();
+    renderHistory();
+    renderGridExplorer();
+    applyPrizes(BUILTIN_PRIZES_2026, "builtin");
+    updateSgtClock();
+    setInterval(updateSgtClock, 1000);
+    lucide.createIcons();
+    fetchOnlinePrizes();
+  </script>
+</body>
+</html>
