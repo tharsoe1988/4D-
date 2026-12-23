@@ -550,7 +550,7 @@
 
       if (state.sourceLabel === "online") {
         dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0";
-        text.textContent = "Online JSON ချိတ်ဆက်ပြီးပါပြီ (Live)";
+        text.textContent = "Online JSON + Built-in 2026 ချိတ်ဆက်ပြီးပါပြီ";
       } else if (state.sourceLabel === "builtin") {
         dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0";
         text.textContent = "Built-in 2026 (Nov 7 – Dec 20 · 20 Draws) အသုံးပြုနေသည်";
@@ -580,8 +580,22 @@
         clearTimeout(timer);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        const list = Array.isArray(data) ? data : (Array.isArray(data.prizes) ? data.prizes : []);
-        applyPrizes(list, "online");
+        const rawList = Array.isArray(data)
+          ? data
+          : (data && Array.isArray(data.prizes) ? data.prizes : []);
+        const validOnline = rawList
+          .map(p => String(p).trim())
+          .filter(p => /^\d{1,4}$/.test(p))
+          .map(p => p.padStart(4, "0"));
+
+        if (!validOnline.length) {
+          applyPrizes(BUILTIN_PRIZES_2026, "builtin");
+          showToast("Online JSON အလွတ်ဖြစ်နေသဖြင့် Built-in 2026 Data ကို သုံးထားပါသည်");
+        } else {
+          // Merge online prizes with built-in verified 2026 draws so recent results (e.g. 9970, 9790) are never lost
+          const mergedSet = new Set([...validOnline, ...BUILTIN_PRIZES_2026]);
+          applyPrizes(Array.from(mergedSet), "online");
+        }
       } catch (err) {
         if (state.prizes.length) {
           state.sourceLabel = state.sourceLabel === "loading" ? "builtin" : state.sourceLabel;
