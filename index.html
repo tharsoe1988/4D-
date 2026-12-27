@@ -527,6 +527,7 @@
 
   <script>
     const JSON_URL = "https://raw.githubusercontent.com/tharsoe1988/4D-/main/prizes.json";
+    const HUB_RESULTS_FULL_URL = "https://raw.githubusercontent.com/tharsoe1988/sg-4d-hub/main/results_full.json";
     const HUB_RESULTS_URL = "https://raw.githubusercontent.com/tharsoe1988/sg-4d-hub/main/results.json";
     const HISTORY_KEY = "sg4d_query_history_v1";
     const THEME_KEY = "sg4d_smart_query_theme_v1";
@@ -834,10 +835,10 @@
         if (Array.isArray(node)) {
           node.forEach(walk);
         } else if (typeof node === "object") {
-          for (const key of ["prizes", "numbers", "starters", "starter", "consolation", "top3", "special"]) {
+          for (const key of ["prizes", "numbers", "starters", "starter", "st", "consolation", "con", "top3", "special"]) {
             if (node[key]) walk(node[key]);
           }
-          for (const key of ["first", "second", "third", "p1", "p2", "p3", "1st", "2nd", "3rd"]) {
+          for (const key of ["n1", "n2", "n3", "first", "second", "third", "p1", "p2", "p3", "1st", "2nd", "3rd"]) {
             if (node[key] !== undefined) addNum(node[key]);
           }
           for (const key of ["draws", "records", "results", "history", "data"]) {
@@ -872,19 +873,27 @@
       refreshBtn.classList.add("opacity-60");
 
       try {
-        const [legacyRes, hubRes] = await Promise.allSettled([
-          fetchJsonWithTimeout(JSON_URL),
-          fetchJsonWithTimeout(HUB_RESULTS_URL)
+        const [hubFullRes, hubRes, legacyRes] = await Promise.allSettled([
+          fetchJsonWithTimeout(HUB_RESULTS_FULL_URL),
+          fetchJsonWithTimeout(HUB_RESULTS_URL),
+          fetchJsonWithTimeout(JSON_URL)
         ]);
 
         const sources = [];
-        const mergedSet = new Set(BUILTIN_PRIZES_2026);
+        const mergedSet = new Set();
 
+        if (hubFullRes.status === "fulfilled") {
+          const hubFullNums = extract4DPrizes(hubFullRes.value);
+          if (hubFullNums.length) {
+            hubFullNums.forEach(n => mergedSet.add(n));
+            sources.push("SG 4D Hub (23q)");
+          }
+        }
         if (hubRes.status === "fulfilled") {
           const hubNums = extract4DPrizes(hubRes.value);
           if (hubNums.length) {
             hubNums.forEach(n => mergedSet.add(n));
-            sources.push("SG 4D Hub");
+            if (!sources.length) sources.push("SG 4D Hub");
           }
         }
         if (legacyRes.status === "fulfilled") {
@@ -894,6 +903,7 @@
             sources.push("4D- JSON");
           }
         }
+        BUILTIN_PRIZES_2026.forEach(n => mergedSet.add(n));
 
         if (!sources.length) {
           applyPrizes(BUILTIN_PRIZES_2026, "builtin");
