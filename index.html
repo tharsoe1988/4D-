@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="4D Smart-Query" />
   <meta name="theme-color" content="#061022" />
   <title>Singapore 4D Smart-Query Engine</title>
@@ -20,7 +20,7 @@
     :root {
       --bg-base: #061022;
       --bg-grad: radial-gradient(circle at 85% 0%, #1d4ed855 0%, #0f2957 42%, #061022 100%);
-      --header-bg: rgba(6, 16, 34, 0.92);
+      --header-bg: #061022;
       --header-border: rgba(255, 255, 255, 0.12);
       --glass-bg: rgba(255, 255, 255, 0.08);
       --glass-border: rgba(255, 255, 255, 0.14);
@@ -46,7 +46,7 @@
     html[data-theme="light"] {
       --bg-base: #f1f5f9;
       --bg-grad: linear-gradient(180deg, #e2ecff 0%, #f1f5f9 38%, #f8fafc 100%);
-      --header-bg: rgba(255, 255, 255, 0.94);
+      --header-bg: #f8fafc;
       --header-border: rgba(15, 23, 42, 0.08);
       --glass-bg: rgba(255, 255, 255, 0.82);
       --glass-border: rgba(26, 68, 128, 0.14);
@@ -68,17 +68,25 @@
       box-sizing: border-box;
     }
 
-    html, body {
+    html {
+      height: 100%;
+      background-color: var(--bg-base);
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    body {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
       background-color: var(--bg-base);
       background-image: var(--bg-grad);
-      background-attachment: fixed;
       color: var(--text-primary);
       font-family: "Inter", "Noto Sans Myanmar", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       overscroll-behavior: none;
       margin: 0;
       padding: 0;
-      min-height: 100dvh;
-      overflow-x: hidden;
+      overflow: hidden;
     }
 
     /* iOS Safari auto-zoom prevention */
@@ -93,14 +101,13 @@
     }
 
     .app-header {
-      position: sticky;
-      top: 0;
+      flex: 0 0 auto;
+      position: relative;
       z-index: 40;
       background: var(--header-bg);
-      backdrop-filter: blur(20px) saturate(160%);
-      -webkit-backdrop-filter: blur(20px) saturate(160%);
       border-bottom: 1px solid var(--header-border);
-      padding-top: var(--safe-top);
+      padding-top: max(var(--safe-top), 10px);
+      box-shadow: 0 4px 16px -8px rgba(0, 0, 0, 0.45);
     }
 
     .glass-card {
@@ -140,7 +147,7 @@
       max-width: 480px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       padding: 5px;
       border-radius: 26px;
       background: var(--dock-bg);
@@ -234,7 +241,14 @@
     }
 
     .main-container {
-      padding-bottom: calc(108px + var(--safe-bottom));
+      flex: 1 1 auto;
+      width: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      padding-bottom: calc(112px + var(--safe-bottom));
+      scroll-padding-top: 12px;
     }
 
     html[data-theme="light"] .header-sub {
@@ -438,97 +452,6 @@
       </div>
     </section>
 
-    <!-- TAB 4: CUSTOM CALCULATION METHODS -->
-    <section id="tab-methods" class="tab-panel hidden space-y-4">
-
-      <!-- Calculator Card (First for quick daily use!) -->
-      <div class="solid-card rounded-3xl p-4 sm:p-6 space-y-3.5">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">ကိုယ်ပိုင် 4D တွက်စက်</h2>
-            <p class="text-xs text-slate-500 mt-0.5">သိမ်းထားသော Formula ဖြင့် 4D ဂဏန်းကို ချက်ချင်းတွက်၍ စစ်ပါ</p>
-          </div>
-          <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-            <i data-lucide="calculator" class="w-5 h-5"></i>
-          </span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="methodSelect" class="block text-xs font-bold text-slate-600 mb-1">တွက်နည်းရွေးပါ</label>
-            <select id="methodSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-[#1a4480] focus:bg-white"></select>
-          </div>
-          <div>
-            <label for="methodInputNumber" class="block text-xs font-bold text-slate-600 mb-1">မူလ 4D ဂဏန်း (N)</label>
-            <input id="methodInputNumber" type="text" inputmode="numeric" maxlength="4" placeholder="ဥပမာ - 1234" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-extrabold code-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1a4480] focus:bg-white" />
-          </div>
-        </div>
-
-        <button id="runMethodBtn" type="button" class="w-full px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-sm font-bold shadow-md transition inline-flex items-center justify-center gap-2">
-          <i data-lucide="play" class="w-4 h-4"></i>
-          <span>တွက်ချက်၍ ဆုစာရင်းနှင့် စစ်မည်</span>
-        </button>
-
-        <div id="methodResult" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50 p-4"></div>
-      </div>
-
-      <!-- Create / Edit Method Card -->
-      <div class="solid-card rounded-3xl p-4 sm:p-6 space-y-3.5">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-extrabold text-slate-900">တွက်နည်းအသစ် ထည့်ရန် / ပြင်ရန်</h3>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-[#1a4480]">Safe Math</span>
-        </div>
-
-        <div class="rounded-2xl border border-blue-100 bg-blue-50/90 p-3 text-xs text-blue-900 space-y-1.5">
-          <p><code>N</code> = မူလ 4D ဂဏန်း။ သင်္ကေတ: <code>+ - * / % ( )</code></p>
-          <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
-            <span class="text-[11px] font-semibold text-blue-800">အမြန်နမူနာ:</span>
-            <button type="button" data-preset-name="အပေါင်း ၁၂၃" data-preset-formula="(N + 123) % 10000" class="preset-chip text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-white border border-blue-200 text-[#1a4480] hover:bg-blue-100 code-mono transition">(N + 123) % 10000</button>
-            <button type="button" data-preset-name="မြှောက် ၇ ပေါင်း ၈၈" data-preset-formula="(N * 7 + 88) % 10000" class="preset-chip text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-white border border-blue-200 text-[#1a4480] hover:bg-blue-100 code-mono transition">(N * 7 + 88) % 10000</button>
-          </div>
-        </div>
-
-        <form id="methodForm" class="space-y-3">
-          <input id="methodName" type="text" maxlength="60" required placeholder="တွက်နည်းအမည် (ဥပမာ - နည်းလမ်း ၁)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1a4480] focus:bg-white" />
-          <textarea id="methodFormula" rows="2" required placeholder="Formula (ဥပမာ - (N + 123) % 10000)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-900 code-mono focus:outline-none focus:ring-2 focus:ring-[#1a4480] focus:bg-white"></textarea>
-          <div class="flex flex-wrap gap-2">
-            <button id="saveMethodBtn" type="submit" class="px-4 py-2.5 rounded-xl bg-[#1a4480] hover:bg-[#102a54] active:scale-95 text-white text-xs font-bold transition">+ တွက်နည်းသိမ်းမည်</button>
-            <button id="cancelEditMethodBtn" type="button" class="hidden px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">ပယ်ဖျက်</button>
-          </div>
-        </form>
-      </div>
-
-      <!-- Saved Methods List + Backup -->
-      <div class="solid-card rounded-3xl p-4 sm:p-6 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-sm font-extrabold text-slate-900">သိမ်းထားသော တွက်နည်းများ</h3>
-          <div class="flex items-center gap-2">
-            <button id="exportMethodsBtn" type="button" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-100 text-[#1a4480] transition inline-flex items-center gap-1">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i> Backup
-            </button>
-            <label class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-100 text-[#1a4480] cursor-pointer transition inline-flex items-center gap-1">
-              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Restore
-              <input id="importMethodsInput" type="file" accept=".json,application/json" class="hidden" />
-            </label>
-          </div>
-        </div>
-        <div id="methodsList" class="space-y-2"></div>
-      </div>
-
-      <!-- Calculation History Card -->
-      <div class="solid-card rounded-3xl p-4 sm:p-6 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-extrabold text-slate-900">တွက်ချက်မှု မှတ်တမ်း</h3>
-          <button id="clearMethodResultsBtn" type="button" class="hidden text-xs font-semibold text-rose-600 hover:underline">ရှင်းရန်</button>
-        </div>
-        <div id="methodResultsList" class="space-y-2"></div>
-      </div>
-
-      <p class="empty-glass-text text-[11px] text-center text-blue-200/80 px-2 leading-relaxed">
-        သတိပြုရန်: တွက်နည်းများကို ဤ device ၏ Local Storage တွင် သိမ်းထားပါသည်။ ထွက်ပြီးစာရင်းနှင့် တွက်ချက်မှုများသည် ဂဏန်းပုံစံ လေ့လာရန်သာဖြစ်ပြီး 4D ပွဲစဉ်တိုင်းသည် သီးခြားလွတ်လပ်သော ဖြစ်တန်စွမ်းရှိပါသည်။
-      </p>
-    </section>
-
   </main>
 
   <!-- Floating Liquid Glass Bottom Navigation Dock -->
@@ -546,10 +469,6 @@
       <button type="button" data-tab="prizes" class="tab-btn">
         <i data-lucide="trophy" class="w-[19px] h-[19px]"></i>
         <span>ဆုစာရင်း</span>
-      </button>
-      <button type="button" data-tab="methods" class="tab-btn">
-        <i data-lucide="calculator" class="w-[19px] h-[19px]"></i>
-        <span>တွက်နည်း</span>
       </button>
     </nav>
   </div>
@@ -601,26 +520,6 @@
     </div>
   </div>
 
-  <!-- In-page Delete Method Confirmation Modal (no native confirm()) -->
-  <div id="deleteMethodModal" class="hidden fixed inset-0 z-50 sheet-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="solid-card sheet-panel rounded-t-3xl sm:rounded-3xl max-w-sm w-full p-5 space-y-4">
-      <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto -mt-2 mb-1 sm:hidden"></div>
-      <div class="flex items-center gap-3">
-        <span class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-          <i data-lucide="trash-2" class="w-5 h-5"></i>
-        </span>
-        <div>
-          <h3 class="text-base font-extrabold text-slate-900">တွက်နည်း ဖျက်ရန်</h3>
-          <p id="deleteMethodText" class="text-xs text-slate-600 mt-0.5">ဤတွက်နည်းကို ဖျက်မှာ သေချာပါသလား?</p>
-        </div>
-      </div>
-      <div class="flex gap-2 justify-end">
-        <button id="cancelDeleteMethodBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">မဖျက်ပါ</button>
-        <button id="confirmDeleteMethodBtn" type="button" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">ဖျက်မည်</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Toast -->
   <div id="toast" class="hidden fixed left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl border border-white/15 toast-enter whitespace-nowrap" style="bottom: calc(88px + var(--safe-bottom));">
     Copied!
@@ -630,15 +529,9 @@
     const JSON_URL = "https://raw.githubusercontent.com/tharsoe1988/4D-/main/prizes.json";
     const HUB_RESULTS_URL = "https://raw.githubusercontent.com/tharsoe1988/sg-4d-hub/main/results.json";
     const HISTORY_KEY = "sg4d_query_history_v1";
-    const METHODS_KEY = "sg4d_custom_methods_v1";
-    const METHOD_RESULTS_KEY = "sg4d_custom_method_results_v1";
     const THEME_KEY = "sg4d_smart_query_theme_v1";
-    const TAB_ORDER = ["query", "grid", "prizes", "methods"];
+    const TAB_ORDER = ["query", "grid", "prizes"];
 
-    let customMethods = [];
-    let methodResults = [];
-    let editingMethodId = null;
-    let pendingDeleteMethodId = null;
     let currentTab = "query";
 
     const BUILTIN_PRIZES_2026 = [
@@ -898,7 +791,6 @@
       updateStatusBar();
       renderPrizesTab();
       runQuery(false);
-      renderMethodResults();
     }
 
     function updateStatusBar() {
@@ -1332,6 +1224,8 @@
       TAB_ORDER.forEach(name => {
         document.getElementById(`tab-${name}`).classList.toggle("hidden", name !== tabName);
       });
+      const mainEl = document.querySelector(".main-container");
+      if (mainEl) mainEl.scrollTop = 0;
       requestAnimationFrame(syncDockPill);
       if (window.lucide) lucide.createIcons();
     }
@@ -1342,7 +1236,7 @@
       document.addEventListener("touchstart", e => {
         const tag = (e.target && e.target.tagName) || "";
         if (["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(tag)) return;
-        if (e.target.closest("#prizesGrid, #manualModal, #deleteMethodModal, #bottomDock")) return;
+        if (e.target.closest("#prizesGrid, #manualModal, #bottomDock")) return;
         const t = e.touches[0];
         startX = t.clientX;
         startY = t.clientY;
@@ -1431,245 +1325,6 @@
       showToast(`ဆု ${state.prizes.length} ခုကို ထည့်သွင်းပြီးပါပြီ`);
     }
 
-    // Custom Calculation Methods & Safe Evaluator (zero eval / Function)
-    function loadCustomMethods() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(METHODS_KEY) || "[]");
-        customMethods = Array.isArray(parsed) ? parsed.filter(m => m && typeof m.name === "string" && typeof m.formula === "string") : [];
-      } catch (_) { customMethods = []; }
-      try {
-        const parsedResults = JSON.parse(localStorage.getItem(METHOD_RESULTS_KEY) || "[]");
-        methodResults = Array.isArray(parsedResults) ? parsedResults.slice(0, 30) : [];
-      } catch (_) { methodResults = []; }
-      renderCustomMethods();
-      renderMethodResults();
-    }
-
-    function persistCustomMethods() {
-      try { localStorage.setItem(METHODS_KEY, JSON.stringify(customMethods)); }
-      catch (_) { showToast("သိမ်းဆည်းရန် နေရာမလုံလောက်ပါ"); }
-    }
-
-    function evaluateFormula(formula, inputNumber) {
-      const source = formula.replace(/\s+/g, "").toUpperCase();
-      const tokens = source.match(/N|\d+(?:\.\d+)?|[()+\-*/%]/g) || [];
-      if (!source || tokens.join("") !== source) throw new Error("Formula ထဲတွင် မထောက်ပံ့သော စာလုံး/သင်္ကေတ ပါနေသည်။");
-      let pos = 0;
-      function primary() {
-        const token = tokens[pos++];
-        if (token === "(") {
-          const value = expression();
-          if (tokens[pos++] !== ")") throw new Error("ကွင်းပိတ် မညီပါ။");
-          return value;
-        }
-        if (token === "N") return Number(inputNumber);
-        if (token === "+" || token === "-") {
-          const value = primary();
-          return token === "-" ? -value : value;
-        }
-        if (token && /^\d/.test(token)) return Number(token);
-        throw new Error("Formula ကို စစ်ဆေးပါ။");
-      }
-      function term() {
-        let value = primary();
-        while (["*", "/", "%"].includes(tokens[pos])) {
-          const op = tokens[pos++], right = primary();
-          if ((op === "/" || op === "%") && right === 0) throw new Error("သုညဖြင့် စား၍မရပါ။");
-          value = op === "*" ? value * right : op === "/" ? value / right : value % right;
-        }
-        return value;
-      }
-      function expression() {
-        let value = term();
-        while (["+", "-"].includes(tokens[pos])) {
-          const op = tokens[pos++], right = term();
-          value = op === "+" ? value + right : value - right;
-        }
-        return value;
-      }
-      const result = expression();
-      if (pos !== tokens.length || !Number.isFinite(result)) throw new Error("Formula ရလဒ် မမှန်ပါ။");
-      if (!Number.isInteger(result) || result < 0 || result > 9999) {
-        throw new Error("ရလဒ်သည် 0000 မှ 9999 အတွင်းရှိ ကိန်းပြည့်ဖြစ်ရပါမည်။ % 10000 ထည့်သုံးပါ။");
-      }
-      return String(result).padStart(4, "0");
-    }
-
-    function renderCustomMethods() {
-      const select = document.getElementById("methodSelect");
-      const list = document.getElementById("methodsList");
-      if (!select || !list) return;
-      const current = select.value;
-      select.innerHTML = customMethods.length
-        ? customMethods.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join("")
-        : `<option value="">တွက်နည်း မရှိသေးပါ</option>`;
-      if (customMethods.some(m => m.id === current)) select.value = current;
-
-      list.innerHTML = customMethods.length ? customMethods.map(m => `
-        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 flex items-center justify-between gap-2.5">
-          <div class="min-w-0">
-            <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(m.name)}</div>
-            <code class="text-xs text-slate-500 code-mono break-all">${escapeHtml(m.formula)}</code>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" data-use-method="${escapeHtml(m.id)}" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition">သုံး</button>
-            <button type="button" data-edit-method="${escapeHtml(m.id)}" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-blue-100 text-[#1a4480] hover:bg-blue-200 transition">ပြင်</button>
-            <button type="button" data-delete-method="${escapeHtml(m.id)}" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-200 transition">ဖျက်</button>
-          </div>
-        </div>`).join("") : `<p class="text-xs text-slate-500 py-2 text-center">တွက်နည်း မထည့်ရသေးပါ။ အပေါ်က နမူနာကို နှိပ်ပြီး စမ်းနိုင်ပါသည်။</p>`;
-
-      list.querySelectorAll("[data-use-method]").forEach(btn => btn.addEventListener("click", () => {
-        document.getElementById("methodSelect").value = btn.dataset.useMethod;
-        document.getElementById("methodInputNumber").focus();
-      }));
-
-      list.querySelectorAll("[data-edit-method]").forEach(btn => btn.addEventListener("click", () => {
-        const m = customMethods.find(x => x.id === btn.dataset.editMethod);
-        if (!m) return;
-        editingMethodId = m.id;
-        document.getElementById("methodName").value = m.name;
-        document.getElementById("methodFormula").value = m.formula;
-        document.getElementById("saveMethodBtn").textContent = "ပြင်ဆင်ချက် သိမ်းမည်";
-        document.getElementById("cancelEditMethodBtn").classList.remove("hidden");
-        document.getElementById("methodName").focus();
-      }));
-
-      list.querySelectorAll("[data-delete-method]").forEach(btn => btn.addEventListener("click", () => {
-        const m = customMethods.find(x => x.id === btn.dataset.deleteMethod);
-        if (!m) return;
-        pendingDeleteMethodId = m.id;
-        document.getElementById("deleteMethodText").textContent = `“${m.name}” ကို ဖျက်မှာ သေချာပါသလား?`;
-        document.getElementById("deleteMethodModal").classList.remove("hidden");
-      }));
-    }
-
-    function renderMethodResults() {
-      const wrap = document.getElementById("methodResultsList");
-      const clearBtn = document.getElementById("clearMethodResultsBtn");
-      if (!wrap) return;
-      if (!methodResults.length) {
-        wrap.innerHTML = `<p class="text-xs text-slate-500 py-2 text-center">တွက်ချက်မှု မှတ်တမ်း မရှိသေးပါ။</p>`;
-        if (clearBtn) clearBtn.classList.add("hidden");
-        return;
-      }
-      if (clearBtn) clearBtn.classList.remove("hidden");
-      wrap.innerHTML = methodResults.slice(0, 15).map(r => {
-        const out = String(r.output || "").padStart(4, "0");
-        const st = getDrawStatus(out);
-        return `
-          <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="code-mono text-xs text-slate-500">${escapeHtml(r.input)} →</span>
-                <span class="code-mono text-base font-extrabold text-slate-900">${escapeHtml(out)}</span>
-              </div>
-              <div class="text-[11px] text-slate-500 truncate">${escapeHtml(r.methodName)}</div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              ${statusBadgeHtml(st)}
-              <button type="button" data-check-output="${escapeHtml(out)}" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-blue-100 text-[#1a4480] hover:bg-blue-200 transition">ရှာ</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      wrap.querySelectorAll("[data-check-output]").forEach(btn => btn.addEventListener("click", () => {
-        document.getElementById("queryInput").value = btn.dataset.checkOutput;
-        switchTab("query");
-        runQuery();
-      }));
-    }
-
-    function resetMethodEditor() {
-      editingMethodId = null;
-      document.getElementById("methodForm").reset();
-      document.getElementById("saveMethodBtn").textContent = "+ တွက်နည်းသိမ်းမည်";
-      document.getElementById("cancelEditMethodBtn").classList.add("hidden");
-    }
-
-    function runCustomMethod() {
-      const methodId = document.getElementById("methodSelect").value;
-      const method = customMethods.find(m => m.id === methodId);
-      const input = document.getElementById("methodInputNumber").value.trim();
-      const resultBox = document.getElementById("methodResult");
-      resultBox.classList.remove("hidden");
-
-      if (!method) {
-        resultBox.innerHTML = `<p class="text-xs font-semibold text-rose-700">အရင်ဆုံး တွက်နည်းတစ်ခု ထည့်သိမ်းပါ။</p>`;
-        return;
-      }
-      if (!/^\d{1,4}$/.test(input)) {
-        resultBox.innerHTML = `<p class="text-xs font-semibold text-rose-700">1 မှ 4 လုံးအထိ ဂဏန်းသာ ထည့်ပါ။</p>`;
-        return;
-      }
-      try {
-        const paddedInput = input.padStart(4, "0");
-        const output = evaluateFormula(method.formula, paddedInput);
-        const st = getDrawStatus(output);
-        const record = { methodName: method.name, input: paddedInput, output, formula: method.formula, date: new Date().toISOString() };
-        methodResults = [record, ...methodResults].slice(0, 30);
-        try { localStorage.setItem(METHOD_RESULTS_KEY, JSON.stringify(methodResults)); } catch (_) {}
-        renderMethodResults();
-
-        resultBox.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="text-xs font-bold text-emerald-800">${escapeHtml(method.name)} · ရလဒ်</div>
-            ${statusBadgeHtml(st)}
-          </div>
-          <div class="text-4xl font-black tracking-widest code-mono text-emerald-950 my-2">${output}</div>
-          <div class="text-[11px] text-emerald-800 code-mono">${paddedInput} → ${escapeHtml(method.formula)}</div>
-          <div class="flex gap-2 mt-3">
-            <button id="copyMethodResultBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition">ကူးယူရန်</button>
-            <button id="jumpMethodResultBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#1a4480] text-white hover:bg-[#102a54] transition">Grid တွင် ရှာရန်</button>
-          </div>
-        `;
-        document.getElementById("copyMethodResultBtn").addEventListener("click", () => copyText(output));
-        document.getElementById("jumpMethodResultBtn").addEventListener("click", () => {
-          document.getElementById("queryInput").value = output;
-          switchTab("query");
-          runQuery();
-        });
-      } catch (err) {
-        resultBox.innerHTML = `<p class="text-xs font-semibold text-rose-700">${escapeHtml(err.message || "တွက်ချက်၍မရပါ")}</p>`;
-      }
-    }
-
-    function exportCustomMethods() {
-      const blob = new Blob([JSON.stringify({ methods: customMethods, results: methodResults }, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "sg4d-methods-backup.json";
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Backup ထုတ်ပြီးပါပြီ");
-    }
-
-    function importCustomMethods(file) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || ""));
-          const incoming = Array.isArray(parsed) ? parsed : parsed.methods;
-          if (!Array.isArray(incoming)) throw new Error("methods array မတွေ့ပါ။");
-          const valid = incoming
-            .filter(m => m && typeof m.name === "string" && typeof m.formula === "string")
-            .map(m => ({
-              id: String(m.id || `${Date.now()}-${Math.random()}`),
-              name: m.name.slice(0, 60),
-              formula: m.formula.slice(0, 200)
-            }));
-          customMethods = [...customMethods, ...valid];
-          persistCustomMethods();
-          renderCustomMethods();
-          showToast(`${valid.length} ခု ပြန်သွင်းပြီးပါပြီ`);
-        } catch (err) {
-          showToast(`Backup ဖိုင် မမှန်ပါ: ${err.message}`);
-        }
-      };
-      reader.readAsText(file);
-    }
-
     // Event Bindings
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
@@ -1752,80 +1407,12 @@
       showToast(`Built-in 2026 ဆု ${state.prizes.length} ခုကို ထည့်ပြီးပါပြီ`);
     });
 
-    document.querySelectorAll(".preset-chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.getElementById("methodName").value = btn.dataset.presetName;
-        document.getElementById("methodFormula").value = btn.dataset.presetFormula;
-        document.getElementById("methodName").focus();
-      });
-    });
-
-    document.getElementById("methodForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const name = document.getElementById("methodName").value.trim();
-      const formula = document.getElementById("methodFormula").value.trim();
-      if (!name || !formula) return;
-      try { evaluateFormula(formula, "0001"); } catch (err) {
-        if (!/ရလဒ်သည်/.test(err.message)) { showToast(err.message); return; }
-      }
-      if (editingMethodId) {
-        const item = customMethods.find(m => m.id === editingMethodId);
-        if (item) { item.name = name; item.formula = formula; }
-      } else {
-        customMethods.push({ id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, name, formula });
-      }
-      persistCustomMethods();
-      renderCustomMethods();
-      resetMethodEditor();
-      showToast("တွက်နည်း သိမ်းပြီးပါပြီ");
-    });
-
-    document.getElementById("cancelEditMethodBtn").addEventListener("click", resetMethodEditor);
-    document.getElementById("runMethodBtn").addEventListener("click", runCustomMethod);
-    document.getElementById("exportMethodsBtn").addEventListener("click", exportCustomMethods);
-    document.getElementById("importMethodsInput").addEventListener("change", e => {
-      const file = e.target.files && e.target.files[0];
-      if (file) importCustomMethods(file);
-      e.target.value = "";
-    });
-
-    document.getElementById("clearMethodResultsBtn").addEventListener("click", () => {
-      methodResults = [];
-      try { localStorage.removeItem(METHOD_RESULTS_KEY); } catch (_) {}
-      renderMethodResults();
-      showToast("မှတ်တမ်း ရှင်းပြီးပါပြီ");
-    });
-
-    document.getElementById("cancelDeleteMethodBtn").addEventListener("click", () => {
-      pendingDeleteMethodId = null;
-      document.getElementById("deleteMethodModal").classList.add("hidden");
-    });
-
-    document.getElementById("confirmDeleteMethodBtn").addEventListener("click", () => {
-      if (pendingDeleteMethodId) {
-        customMethods = customMethods.filter(x => x.id !== pendingDeleteMethodId);
-        persistCustomMethods();
-        renderCustomMethods();
-        showToast("တွက်နည်း ဖျက်ပြီးပါပြီ");
-      }
-      pendingDeleteMethodId = null;
-      document.getElementById("deleteMethodModal").classList.add("hidden");
-    });
-
-    document.getElementById("deleteMethodModal").addEventListener("click", e => {
-      if (e.target.id === "deleteMethodModal") {
-        pendingDeleteMethodId = null;
-        document.getElementById("deleteMethodModal").classList.add("hidden");
-      }
-    });
-
     // Init
     loadTheme();
     buildDatabase();
     loadHistory();
     renderHistory();
     renderGridExplorer();
-    loadCustomMethods();
     applyPrizes(BUILTIN_PRIZES_2026, "builtin");
     updateSgtClock();
     setInterval(updateSgtClock, 1000);
